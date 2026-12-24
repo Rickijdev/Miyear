@@ -61,14 +61,15 @@ function ir(m) {
 }
 const cuentaMia = () => { const n = D.estrellasDe(cfg.id).length; cabecera(deQuien(cfg.nombre), n && cerrado() ? `${plural(n)} te ${n === 1 ? 'espera' : 'esperan'}. Podrás leer ${n === 1 ? 'su mensaje' : 'sus mensajes'} el ${cuando()}` : n ? (n === 1 ? '1 estrella de alguien que te quiere' : plural(n) + ' de las personas que te quieren') : 'Comparte tu enlace para recibir la primera estrella'); };
 const cerrado = () => N.NUBE && abre > Date.now(), cuando = () => new Date(abre).toLocaleString('es', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-const barraMia = () => barra(['Compartir mi cielo', compartir, 'principal'], ['Personalizar', () => ir('editar')], [ejemplo ? 'Quitar ejemplos' : 'Ver con ejemplos', () => { ejemplo = !ejemplo; AP.s(); barraMia(); if (ejemplo) pista('Estos mensajes son de ejemplo'); }]);
+const llaveLista = () => !!(D.leer('llavesListas') || {})[cfg.id];
+const barraMia = () => barra(['Compartir mi cielo', compartir, 'principal'], N.NUBE && N.llaveDe(cfg.id) ? ['Mi llave', guardarLlave, llaveLista() ? '' : 'falta'] : null, ['Personalizar', () => ir('editar')], [ejemplo ? 'Quitar ejemplos' : 'Ver con ejemplos', () => { ejemplo = !ejemplo; AP.s(); barraMia(); if (ejemplo) pista('Estos mensajes son de ejemplo'); }]);
 const reales = L => { E.vaciar('reales'); L.forEach(m => E.ponerEstrella(m)); };
 const volver = () => { visita = null; cfg = clon(D.leer('mio')); hash(''); ir('mio'); novedades(); }, nuevoCielo = () => { cfg = D.inicial(); ropa = { chico: copia(D.PERSONAS.chico), chica: copia(D.PERSONAS.chica) }; visita = null; hash(''); ir('crear'); E.mirar(E.FOTO); };
 $('#nombre').oninput = e => { cfg.nombre = e.target.value.trim().slice(0, 24); $('#eNombre').hidden = true; };
 $('#crear form').onsubmit = async e => {
   e.preventDefault(); if ($('#listoA').disabled) return; if (!cfg.nombre) { $('#eNombre').hidden = false; $('#nombre').focus(); return; } const nuevo = modo === 'crear';
   if (N.NUBE) { fallo('#eCrear'); const libre = ocupar($('#listoA'), nuevo ? 'Creando...' : 'Guardando...'); try { if (nuevo) { const o = await N.crear(cfg); cfg.id = o.id; N.recordar(o.id, o.llave); hasta = 0; } else await N.cambiar(cfg.id, N.llaveDe(cfg.id), cfg); } catch (x) { return fallo('#eCrear', x); } finally { libre(); } } else if (nuevo) cfg.id = D.nuevoId();
-  D.guardar('mio', cfg); ir('mio'); if (nuevo) setTimeout(compartir, E.calma ? 50 : 1100);
+  D.guardar('mio', cfg); ir('mio'); if (nuevo) setTimeout(async () => { await compartir(); if (N.NUBE) luego = guardarLlave; }, E.calma ? 50 : 1100);
 };
 const dosToques = (b, texto, f) => { let t = 0; const o = b.textContent; b.onclick = () => { if (t) { clearTimeout(t); t = 0; b.textContent = o; f(); } else { b.textContent = texto; t = setTimeout(() => { t = 0; b.textContent = o; }, 3500); } }; };
 dosToques($('#cero'), '¿Borrar tu cielo y sus mensajes? Toca otra vez', async () => { if (N.NUBE) try { await N.eliminar(cfg.id, N.llaveDe(cfg.id)); N.olvidar(cfg.id); } catch (x) { if (x.codigo !== 'no_existe') return fallo('#eCrear', x); } D.borrar('estrellas.' + cfg.id); D.borrar('mio'); nuevoCielo(); });
@@ -76,16 +77,19 @@ $$('.plegar').forEach(b => b.onclick = () => { cuerpo.classList.add('plegado'); 
 
 // ---------------------------------------------------------------- compartir
 async function hoja(tit, texto, enlace, mensaje, extra) {
-  $('#hTit').textContent = tit; $('#hTxt').textContent = texto; $('#hUrl').value = enlace; $('#hNota').hidden = D.publica(); $('#hWa').href = 'https://wa.me/?text=' + encodeURIComponent(mensaje + ' ' + enlace); $('#hMas').hidden = !navigator.share; $('#hMas').onclick = () => navigator.share({ title: 'Un cielo para ti', text: mensaje, url: enlace }).catch(() => { });
-  $('#hCopiar').textContent = 'Copiar enlace'; $('#hExtra').replaceChildren(...extra.map(([t, f]) => el('button', { type: 'button', className: 'boton', textContent: t, on: { click: () => { $('#hoja').close(); f(); } } }))); if (!$('#hoja').open) $('#hoja').showModal(); $('#hCopiar').focus();
+  $('#hTit').textContent = tit; $('#hTxt').textContent = texto; $('#hUrl').value = enlace; $('#hNota').hidden = D.publica(); $('#hWa').href = 'https://wa.me/?text=' + encodeURIComponent(mensaje + ' ' + enlace); $('#hMas').hidden = !navigator.share; $('#hMas').onclick = () => navigator.share({ title: 'Un cielo para ti', text: mensaje, url: enlace }).then(() => anotar(), () => { });
+  $('#hCopiar').textContent = 'Copiar enlace'; $('#hExtra').replaceChildren(...extra.map(([t, f]) => el('button', { type: 'button', className: 'boton', textContent: t, on: { click: () => { luego = null; $('#hoja').close(); f(); } } }))); if (!$('#hoja').open) $('#hoja').showModal(); $('#hCopiar').focus();
 }
-$('#hCopiar').onclick = async () => { const i = $('#hUrl'); let ok = false; try { await navigator.clipboard.writeText(i.value); ok = true; } catch { i.select(); try { ok = document.execCommand('copy'); } catch { } } $('#hCopiar').textContent = ok ? 'Enlace copiado' : 'Selecciona y copia el enlace'; };
+let esLlave = false, luego = null; // al crear un cielo: primero compartir y, al cerrar, guardar la llave
+const anotar = () => { if (!esLlave) return; D.guardar('llavesListas', { ...(D.leer('llavesListas') || {}), [cfg.id]: 1 }); if (modo === 'mio') barraMia(); }; $('#hWa').addEventListener('click', anotar);
+$('#hoja').addEventListener('close', () => { esLlave = false; const f = luego; luego = null; if (f && modo === 'mio' && !llaveLista()) setTimeout(f, 300); });
+$('#hCopiar').onclick = async () => { const i = $('#hUrl'); let ok = false; try { await navigator.clipboard.writeText(i.value); ok = true; } catch { i.select(); try { ok = document.execCommand('copy'); } catch { } } if (ok) anotar(); $('#hCopiar').textContent = ok ? 'Enlace copiado' : 'Selecciona y copia el enlace'; };
 $('#hCerrar').onclick = () => $('#hoja').close(); $('#hoja').addEventListener('click', e => { if (e.target === $('#hoja')) $('#hoja').close(); });
 async function compartir() {
   const t = 'Creé un cielo y me gustaría que dejes tu estrella en él:'; if (!enNube()) { const u = await D.enlaceCielo(cfg); return hoja('Comparte tu cielo', 'Envía este enlace a las personas que quieres. Verán tu cielo y podrán dejarte una estrella.', u, t, [['Verlo como lo verán tus amigos', () => entrar(u.split('#')[1])]]); }
-  hoja('Comparte tu cielo', 'Envía este enlace a las personas que quieres. Sus estrellas aparecerán aquí solas.', N.enlace(cfg.id), t, [['Verlo como mis amigos', () => visitar(cfg.id).catch(x => pista(N.motivo(x)))], ['Mi enlace privado', guardarLlave]]);
+  hoja('Comparte tu cielo', 'Envía este enlace a las personas que quieres. Sus estrellas aparecerán aquí solas.', N.enlace(cfg.id), t, [['Verlo como mis amigos', () => visitar(cfg.id).catch(x => pista(N.motivo(x)))]]);
 }
-const guardarLlave = () => hoja('Tu enlace privado', 'Con este enlace abres tu cielo y lees tus mensajes desde cualquier teléfono o computadora. Guárdalo y no lo compartas: quien lo tenga entra como si fueras tú.', N.privado(cfg.id), 'Mi enlace privado de Un cielo para ti (no compartir):', [['Compartir mi cielo', compartir]]);
+const guardarLlave = () => { hoja('Tu llave para volver', 'Este enlace es solo tuyo. Con él entras a tu cielo y lees tus mensajes desde cualquier teléfono o computadora. Envíatelo a ti por WhatsApp o guárdalo en tus notas: si lo pierdes, no hay otra forma de recuperarlo.', N.privado(cfg.id), 'Mi llave de Un cielo para ti. Es solo para mí, no compartir:', llaveLista() ? [] : [['Ya lo guardé', () => { esLlave = true; anotar(); esLlave = false; }]]); esLlave = true; };
 
 // ---------------------------------------------------------------- dejar una estrella (B)
 let bor = null, dib = 0; const EFECTOS = [['aros', 'Aros de luz'], ['polvo', 'Polvo de estrellas'], ['latido', 'Latido'], ['nada', 'Sin efecto']], TAM = [[0, 'Pequeña'], [1, 'Mediana'], [2, 'Grande']];

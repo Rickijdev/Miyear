@@ -1,14 +1,13 @@
 # Un cielo para ti, con servidor
 
 ## Publicar
-1. Descomprime esta carpeta.
-2. Doble clic en `publicar.bat`.
-3. La primera vez se abre el navegador: entra a tu cuenta de Cloudflare y acepta.
+Cloudflare está conectado a tu repositorio de GitHub: cada cambio que subes a la rama `main` se publica solo.
 
-Reemplaza lo que hoy está en `miyear` y crea sola la base de datos. Para publicar cambios, repite el paso 2.
-Conserva esta carpeta: la primera publicación puede anotar en `wrangler.jsonc` el código de tu base de datos.
+El contenido de esta carpeta va en la **raíz** del repositorio. `wrangler.jsonc` tiene que verse apenas lo abres.
+No subas `node_modules` ni `.wrangler`: son archivos temporales de tu computadora.
 
-En Mac o Linux: `npm install && npx wrangler deploy`.
+`publicar.bat` publica directo desde tu computadora, sin pasar por GitHub. Si lo usas, sube también esos cambios al
+repositorio; si no, la próxima subida a GitHub los deshace.
 
 ## Cómo funciona
 | Dirección | Qué es |
@@ -19,7 +18,7 @@ En Mac o Linux: `npm install && npx wrangler deploy`.
 
 No hay cuentas ni contraseñas. Al crear su cielo, el navegador del dueño guarda una llave secreta.
 La base de datos solo guarda la huella de esa llave, así que **no se puede recuperar**: si alguien borra
-los datos de su navegador y no guardó su enlace privado, pierde el acceso a su cielo.
+los datos de su navegador y no guardó su enlace privado (botón "Mi llave"), pierde el acceso a su cielo.
 
 Los amigos ven las estrellas y los nombres. Los mensajes solo salen del servidor con la llave del dueño.
 Tú, como administrador de la cuenta de Cloudflare, sí puedes leerlos en la base de datos.
