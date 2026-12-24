@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#232944">
+<title>Un cielo para ti</title>
+/*WEB*/<style>/*CSS*/</style>
+</head>
+<body>
+/*CARGA*/
+<canvas id="escena" tabindex="0" aria-label="Escena 3D: una persona en la cima de una montaña señala un cielo lleno de estrellas. Cada estrella guarda un mensaje."></canvas>
+<header id="cab" hidden><h1 id="titulo"></h1><p id="sub"></p></header>
+<nav id="barra" hidden></nav>
+<button id="girar" class="boton" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10c0-2.2 3.1-4 7-4s7 1.8 7 4-3.1 4-7 4"/><path d="M12.5 11.2L9.8 14l2.7 2.8"/></svg><span></span></button>
+<p id="pista" role="status"></p>
+<button id="desplegar" class="boton" type="button">Mostrar panel</button>
+
+<aside id="crear" class="panel" hidden><form novalidate>
+  <div class="tope"><h2 id="pTitulo"></h2><button type="button" class="plegar redondo" aria-label="Ocultar panel para ver el cielo"><svg viewBox="0 0 18 18"><path d="M5 5v8M13 5L9 9l4 4"/></svg></button></div>
+  <div class="campo nombre"><label for="nombre">Tu nombre</label><input id="nombre" maxlength="24" autocomplete="given-name" placeholder="Daniel"><small id="eNombre" class="error" hidden>Escribe tu nombre para que sepan de quién es este cielo.</small></div>
+  <div id="pestanas" role="tablist"></div>
+  <div id="opciones" class="cuerpo"></div>
+  <div class="pie"><small id="eCrear" class="error" role="alert" hidden></small><button type="button" id="azar" class="boton">Sorpréndeme</button><button id="listoA" class="boton principal"></button><button type="button" id="cero" class="texto">Empezar de cero</button></div>
+</form></aside>
+
+<aside id="dejar" class="panel" data-paso="1" hidden><form novalidate>
+  <div class="tope"><h2 id="dTitulo"></h2><button type="button" class="plegar redondo" aria-label="Ocultar panel para ver el cielo"><svg viewBox="0 0 18 18"><path d="M5 5v8M13 5L9 9l4 4"/></svg></button></div>
+  <div class="cuerpo">
+    <div id="bPaso1"><p id="pLugar" class="nota"></p><div id="bEstrella"></div></div>
+    <div id="bPaso2">
+      <div class="campo"><label for="fDe">Tu nombre</label><input id="fDe" maxlength="32" autocomplete="name"><small id="eDe" class="error" hidden>Escribe tu nombre para que sepa que eres tú.</small></div>
+      <div class="campo"><label for="fRel">¿Quién eres para esta persona?</label><input id="fRel" maxlength="40" placeholder="Tu mejor amiga"></div>
+      <div class="campo"><label for="fMsg" id="lMsg"></label><textarea id="fMsg" rows="5" maxlength="420"></textarea><small id="eMsg" class="error" hidden>Escribe tu mensaje para poder enviar la estrella.</small></div>
+      <div class="campo"><label for="fDeseo" id="lDeseo"></label><textarea id="fDeseo" rows="3" maxlength="220"></textarea></div>
+      <p id="privada" class="nota"></p>
+    </div>
+  </div>
+  <div class="pie"><small id="eEnvio" class="error" role="alert" hidden></small><button type="button" id="bAtras" class="boton"></button><button id="bSig" class="boton principal"></button></div>
+</form></aside>
+
+<section id="carta" role="dialog" aria-labelledby="de" hidden>
+  <header><div id="sello"></div><div><h2 id="de"></h2><p id="rel"></p></div></header>
+  <button id="cerrar" class="redondo" aria-label="Cerrar"><svg viewBox="0 0 18 18"><path d="M4 4l10 10M14 4L4 14"/></svg></button>
+  <h3>Por qué fuiste importante este año</h3><p id="msg"></p>
+  <div class="deseo"><h3>Su deseo para tu próximo año</h3><p id="deseo"></p></div>
+  <footer><button id="ant" class="redondo" aria-label="Estrella anterior"><svg viewBox="0 0 18 18"><path d="M11 4L6 9l5 5"/></svg></button><span><span id="n"></span><span id="etiqueta">, mensaje de ejemplo</span></span><button id="sig" class="redondo" aria-label="Estrella siguiente"><svg viewBox="0 0 18 18"><path d="M7 4l5 5-5 5"/></svg></button></footer>
+  <button id="quitar" class="texto" type="button">Quitar esta estrella</button>
+</section>
+
+<dialog id="hoja" aria-labelledby="hTit">
+  <button id="hCerrar" class="redondo" aria-label="Cerrar"><svg viewBox="0 0 18 18"><path d="M4 4l10 10M14 4L4 14"/></svg></button>
+  <h2 id="hTit"></h2><p id="hTxt"></p>
+  <input id="hUrl" readonly aria-label="Enlace" onfocus="this.select()">
+  <div class="acciones"><button id="hCopiar" type="button" class="boton principal">Copiar enlace</button><a id="hWa" class="boton" target="_blank" rel="noopener">WhatsApp</a><button id="hMas" type="button" class="boton">Más opciones</button></div>
+  <p id="hNota" class="nota">Ahora la página está abierta como archivo, así que el enlace solo funciona en esta computadora. Cuando la subas a internet, funcionará para todos.</p>
+  <div id="hExtra" class="acciones"></div>
+</dialog>
+<p id="aviso">Tu navegador no pudo iniciar los gráficos 3D. Activa la aceleración por hardware o abre la página en Chrome, Edge, Firefox o Safari actualizados.</p>
+<script>/*JS*/</script>
+</body>
+</html>

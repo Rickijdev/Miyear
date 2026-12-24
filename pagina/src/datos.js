@@ -1,0 +1,36 @@
+// Datos: valores iniciales, guardado en el navegador y enlaces
+import { CIELOS, LUGARES, VALLES, COLORES } from './cielos.js'; import { FORMAS } from './formas.js';
+export const PIEL = { '#f7c9a8': 'Muy clara', '#eda883': 'Clara', '#d98f66': 'Trigueña', '#b86f48': 'Canela', '#8a4f33': 'Morena', '#5f3626': 'Oscura' };
+export const CABELLO = { '#6a3b25': 'Castaño', '#2b1c1c': 'Negro', '#a5602f': 'Cobrizo', '#d9a24e': 'Rubio', '#c9553f': 'Rojo', '#8f8a94': 'Plateado', '#d9799a': 'Rosa', '#5f6fc4': 'Azul' };
+export const ROPA = { '#3d9686': 'Turquesa', '#e3a83f': 'Mostaza', '#d9665a': 'Coral', '#e79aae': 'Rosa', '#7a62b0': 'Violeta', '#3f6bb0': 'Azul', '#6f9a45': 'Verde', '#f0e4d0': 'Crema', '#454453': 'Carbón' };
+export const BOLSO = { '#2f6b4c': 'Verde bosque', '#b4534c': 'Ladrillo', '#d99a3d': 'Ocre', '#4b5b9a': 'Azul', '#7d5a9c': 'Violeta', '#d98299': 'Rosa', '#8a5a3c': 'Cuero', '#3d3c4a': 'Carbón' };
+export const TELA = { '#434250': 'Carbón', '#46527c': 'Azul', '#7a5a42': 'Marrón', '#a08a68': 'Arena', '#4f6b50': 'Verde', '#6b4668': 'Ciruela', '#d9cbb4': 'Crema' };
+export const CUERO = { '#a85a33': 'Marrón', '#3a3038': 'Negro', '#c98f4a': 'Miel', '#b0484a': 'Rojo', '#e9dcc6': 'Crema', '#4b6b8a': 'Azul' };
+export const ACENTO = { '#c9553f': 'Rojo', '#f3e7d3': 'Crema', '#e3a83f': 'Mostaza', '#3d9686': 'Turquesa', '#6b7fd0': 'Azul', '#d9799a': 'Rosa', '#7a62b0': 'Violeta', '#454453': 'Carbón' };
+export const PEINADOS = { corto: 'Corto', rapado: 'Rapado', rizos: 'Rizos', coleta: 'Coleta', largo: 'Largo', monitos: 'Moñitos', melena: 'Melena' };
+export const CARITAS = { feliz: 'Feliz', sonriente: 'Sonriente', guino: 'Guiño' };
+export const EXTRAS = { gorro: 'Gorro', bufanda: 'Bufanda', lentes: 'Lentes', audifonos: 'Audífonos', flor: 'Flor', equipo: 'Equipo', llavero: 'Llavero' };
+export const PERSONAS = { chico: { base: 'chico', piel: '#eda883', pelo: 'corto', cpelo: '#6a3b25', cara: 'feliz', casaca: '#3d9686', mochila: '#2f6b4c', pantalon: '#434250', botas: '#a85a33', acento: '#c9553f', extras: ['equipo'], amigo: 'nadie' }, chica: { base: 'chica', piel: '#eda883', pelo: 'coleta', cpelo: '#6a3b25', cara: 'feliz', casaca: '#e3a83f', mochila: '#b4534c', pantalon: '#46527c', botas: '#a85a33', acento: '#f3e7d3', extras: ['equipo', 'flor'], amigo: 'nadie' } };
+export const inicial = () => ({ v: 2, id: '', nombre: '', p: { ...PERSONAS.chico, extras: ['equipo'] }, c: { tono: 'crepusculo', via: 1, luna: 'sin', fugaz: 1, cant: 1 }, e: { lugar: 'valle', valle: 'neblina', montes: 'suaves', aire: 'luciernagas', luces: 1 }, s: { forma: 'destello', color: 'mixto', lineas: 1 } });
+const uno = (v, o, d) => (Object.prototype.hasOwnProperty.call(o, v) ? v : d), txt = (v, n) => String(v ?? '').slice(0, n), num = (v, a, b, d) => (Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : d), hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(v) ? v : d);
+export const nuevoId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => (b % 36).toString(36)).join('');
+export function sanear(x) { // nada de lo que llega en un enlace se usa sin revisar
+  x = x || {}; const d = inicial(), p = x.p || {}, c = x.c || {}, e = x.e || {}, s = x.s || {}, b = PERSONAS[uno(p.base, PERSONAS, 'chico')];
+  return { v: 2, id: txt(x.id, 12).replace(/[^a-z0-9]/gi, ''), nombre: txt(x.nombre, 24), p: { base: b.base, piel: hex(p.piel, b.piel), pelo: uno(p.pelo, PEINADOS, b.pelo), cpelo: hex(p.cpelo, b.cpelo), cara: uno(p.cara, CARITAS, 'feliz'), casaca: hex(p.casaca, b.casaca), mochila: hex(p.mochila, b.mochila), pantalon: hex(p.pantalon, b.pantalon), botas: hex(p.botas, b.botas), acento: hex(p.acento, b.acento), extras: (Array.isArray(p.extras) ? p.extras : b.extras).filter(k => EXTRAS[k]), amigo: uno(p.amigo, { nadie: 1, zorro: 1, conejo: 1 }, 'nadie') }, c: { tono: uno(c.tono, CIELOS, d.c.tono), via: num(c.via, 0, 2, 1), luna: uno(c.luna, { sin: 1, creciente: 1, llena: 1 }, 'sin'), fugaz: c.fugaz ? 1 : 0, cant: num(c.cant, 0, 2, 1) | 0 }, e: { lugar: uno(e.lugar, LUGARES, 'valle'), valle: uno(e.valle, VALLES, 'neblina'), montes: uno(e.montes, { suaves: 1, picos: 1 }, 'suaves'), aire: uno(e.aire, { nada: 1, luciernagas: 1, petalos: 1, nieve: 1, hojas: 1 }, 'nada'), luces: e.luces ? 1 : 0 }, s: { forma: uno(s.forma, FORMAS, 'destello'), color: s.color === 'mixto' || s.color === 'arcoiris' ? s.color : uno(s.color, COLORES, 'mixto'), lineas: s.lineas ? 1 : 0 } };
+}
+export const TOPE = { de: 32, rel: 40, msg: 420, deseo: 220, cielo: 80 };
+export function sanearEstrella(m) { m = m || {}; const q = Array.isArray(m.pos) ? m.pos : [0, 12]; return { id: txt(m.id, 12) || nuevoId(), de: txt(m.de, TOPE.de), rel: txt(m.rel, TOPE.rel), msg: txt(m.msg, TOPE.msg), deseo: txt(m.deseo, TOPE.deseo), cielo: txt(m.cielo, TOPE.cielo), forma: m.forma === 'mensaje' ? 'mensaje' : uno(m.forma, FORMAS, 'destello'), color: uno(m.color, COLORES, 'oro'), tam: num(m.tam, 0, 2, 1) | 0, efecto: uno(m.efecto, { nada: 1, aros: 1, polvo: 1, latido: 1 }, 'aros'), pos: [num(q[0], -180, 180, 0), num(q[1], 2, 78, 12)], ...(m.oculto ? { oculto: 1 } : {}) }; }
+// guardado: si el navegador no deja (vista previa, modo privado) se queda en memoria
+const mem = {}; export const guardar = (k, v) => { mem[k] = v; try { localStorage.setItem('cielo.' + k, JSON.stringify(v)); } catch { } }; export const leer = k => { try { const t = localStorage.getItem('cielo.' + k); if (t) return JSON.parse(t); } catch { } return mem[k] ?? null; }; export const borrar = k => { delete mem[k]; try { localStorage.removeItem('cielo.' + k); } catch { } };
+export const estrellasDe = id => (leer('estrellas.' + id) || []).map(sanearEstrella);
+export function sumar(id, m) { const L = estrellasDe(id); if (L.some(q => q.id === m.id)) return false; L.push(m); guardar('estrellas.' + id, L); return true; }
+export const quitar = (id, mid) => guardar('estrellas.' + id, estrellasDe(id).filter(m => m.id !== mid));
+// enlaces: el cielo entero viaja comprimido en la direccion, sin servidor
+const b64 = u => { let s = ''; for (const b of u) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }, d64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const pasar = async (u, S) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(S)).arrayBuffer());
+export async function codificar(o) { const u = new TextEncoder().encode(JSON.stringify(o)); try { return 'z' + b64(await pasar(u, new CompressionStream('deflate-raw'))); } catch { return 'j' + b64(u); } }
+export async function decodificar(t) { const u = d64(t.slice(1)); return JSON.parse(new TextDecoder().decode(t[0] === 'z' ? await pasar(u, new DecompressionStream('deflate-raw')) : u)); }
+const raiz = () => location.href.split('#')[0].split('?')[0];
+export const publica = () => /^https?:$/.test(location.protocol);
+export async function enlaceCielo(cfg) { const x = estrellasDe(cfg.id).slice(-30).map(m => ({ id: m.id, forma: m.forma, color: m.color, tam: m.tam, efecto: m.efecto, pos: m.pos, cielo: m.cielo, de: m.de, oculto: 1 })); return raiz() + '#cielo=' + await codificar({ ...cfg, x }); }
+export async function enlaceEstrella(cfg, m) { return raiz() + '#estrella=' + await codificar({ ...cfg, m }); }

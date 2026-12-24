@@ -1,0 +1,11 @@
+{
+  "name": "miyear",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "publicar": "wrangler deploy",
+    "probar": "wrangler dev",
+    "pagina": "cd pagina && npm install && node armar.mjs"
+  },
+  "devDependencies": { "wrangler": "4.177.0" }
+}
