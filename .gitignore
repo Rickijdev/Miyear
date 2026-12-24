@@ -1,3 +1,4 @@
 node_modules/
 .wrangler/
 pagina/build/index.html
+pagina/build/p_*.bin

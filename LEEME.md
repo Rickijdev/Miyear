@@ -1,4 +1,4 @@
-# Un cielo para ti, con servidor
+# El cielo de tu 2026
 
 ## Publicar
 Cloudflare está conectado a tu repositorio de GitHub: cada cambio que subes a la rama `main` se publica solo.
@@ -12,8 +12,8 @@ repositorio; si no, la próxima subida a GitHub los deshace.
 ## Cómo funciona
 | Dirección | Qué es |
 |---|---|
-| `/` | Crear un cielo, o ver el propio si ya existe en ese navegador |
-| `/c/CODIGO` | Enlace para los amigos |
+| `/` | Portada, o el cielo propio si ya existe en ese navegador |
+| `/c/CODIGO` | Enlace para los amigos. Muestra siempre la vista de amigo, también al dueño |
 | `/mio#CODIGO.LLAVE` | Enlace privado del dueño, para entrar desde otro equipo |
 
 No hay cuentas ni contraseñas. Al crear su cielo, el navegador del dueño guarda una llave secreta.
@@ -35,6 +35,12 @@ En Cloudflare: Storage & Databases, D1, `miyear`.
 ## Límites
 - 200 estrellas por cielo (`TOPE_ESTRELLAS` en `servidor/index.js`)
 - Por minuto y por conexión: 6 cielos nuevos y 20 estrellas (`wrangler.jsonc`)
+
+## Dónde cambiar cosas de la página
+- Frases de la carga: lista `F` en `pagina/src/carga.js`. La primera está también en `pagina/armar.mjs`
+- Texto y botón de la portada: `pagina/src/plantilla.html`. Estrellas que la decoran: `ADORNOS` en `pagina/src/main.js`
+- Poses: `POSES` en `pagina/src/poses.js`. Sus nombres: `POSE` en `pagina/src/datos.js`
+- El título "El cielo de tu 2026": `TITULO` en `pagina/src/datos.js`, y en `web.html`, `plantilla.html` y `servidor/index.js`
 
 ## Carpetas
 - `servidor/`: el servidor

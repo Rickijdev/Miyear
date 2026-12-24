@@ -6,7 +6,7 @@ import { CIELOS, LUGARES, VALLES, COLORES } from './cielos.js';
 import { textura as txForma, escribir } from './figuras.js';
 import PZ from './piezas.js';
 import GORRO from '../build/gorro.json';
-import MENSAJES from './mensajes.json';
+import MENSAJES from './mensajes.json'; import { POSES, TALLA, CABEZA, armar, doblarCuerpo, doblarBrazo, punta } from './poses.js';
 import { altura, claro, valle, crearTerreno, TERR, fbm, S } from './terreno.js';
 import viaURL from '../build/via.jpg'; import polvoURL from '../build/polvo.jpg';
 import bRocas from '../build/rocas.bin'; 
@@ -130,12 +130,11 @@ const borde = new THREE.DirectionalLight(0xffb27a, 1.5); borde.position.set(6, 1
 paisaje.add(crearTerreno());
 const montana = crearMontana(UN), rocas = pieza(bRocas), repisa = pieza(bSaliente); rocas.material = repisa.material = ROCA; repisa.castShadow = false; escena.add(montana, rocas, repisa);
 const LEJOS_MAT = material({ defines: { STANDARD: '', LEJANO: '' } });
-const chico = new THREE.Group(), cuerpo = new THREE.Group(), brazo = new THREE.Group(), cabeza = new THREE.Group(); brazo.position.set(.160, 1.345, 0); cabeza.position.set(0, 1.505, 0); chico.add(cuerpo, brazo, cabeza); escena.add(chico);
-const DEDO = new THREE.Vector3(.154, .549, -.066), DEDOdir = DEDO.clone().normalize(), CARA = new THREE.Vector3(.24, .20, -1).normalize();
-let fase = 0, brazoJ = 0; const cabezaQ = new THREE.Quaternion(), q1 = new THREE.Quaternion(), V1 = new THREE.Vector3(); const giroBrazo = new THREE.Quaternion(), giroCabeza = new THREE.Quaternion(), ID = new THREE.Quaternion();
-const REPOSO = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), .15); brazo.quaternion.copy(REPOSO); giroBrazo.copy(REPOSO);
+const chico = new THREE.Group(), cuerpo = new THREE.Group(), brazo = new THREE.Group(), brazoI = new THREE.Group(), cabeza = new THREE.Group(); chico.add(cuerpo, brazo, brazoI, cabeza); escena.add(chico);
+const DEDO = new THREE.Vector3(.154, .549, -.066), DEDOdir = DEDO.clone().normalize(), CARA = new THREE.Vector3(.24, .20, -1).normalize(); let K = armar('orgullo', 'm');
+let fase = 0; const cabezaQ = new THREE.Quaternion(), q1 = new THREE.Quaternion(), V1 = new THREE.Vector3(), extraB = new THREE.Quaternion(); const giroBrazo = new THREE.Quaternion(), giroCabeza = new THREE.Quaternion(), ID = new THREE.Quaternion();
 function apuntar(dir) { // el brazo y la mirada siguen a la estrella elegida, sin forzar la pose
-  if (!dir) { giroBrazo.copy(REPOSO); giroCabeza.identity(); return; }
+  if (!dir) { giroBrazo.identity(); giroCabeza.identity(); return; }
   const lim1 = (q, max) => { const a = 2 * Math.acos(lim(Math.abs(q.w), 0, 1)); return a > max ? ID.clone().slerp(q, max / a) : q; };
   giroBrazo.copy(lim1(new THREE.Quaternion().setFromUnitVectors(DEDOdir, dir), .55)); giroCabeza.copy(lim1(new THREE.Quaternion().setFromUnitVectors(CARA, dir), .42));
 }
@@ -147,23 +146,32 @@ const AMIGOS = { zorro: pon(bZorro, -.45, .02, -.25, 1.0, sobreRoca(-.45, .02) -
 // piezas del personaje: cada vertice sabe a que zona pertenece (piel, pelo, casaca...) y se tine al vuelo
 const cache = {}, lin8 = Float32Array.from({ length: 256 }, (_, i) => { const c = i / 255; return 2 * (c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); }), aLin = h => [1, 3, 5].map(i => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
 // jadeo: el pecho se llena, los hombros suben y el torso se balancea; el brazo sigue apuntando
-const JAD = { uJad: { value: 0 }, uFat: { value: 0 } }, CARNE = material(); { const b0 = CARNE.onBeforeCompile; CARNE.onBeforeCompile = s => { b0(s); Object.assign(s.uniforms, JAD); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uJad,uFat;').replace('#include <begin_vertex>', `#include <begin_vertex>
-  { float y=position.y,lado=smoothstep(.19,.24,abs(position.x)),pe=exp(-pow((y-1.20)/.20,2.))*(1.-lado),sub=max(smoothstep(.84,1.26,y),lado*step(.70,y)),fr=smoothstep(-.02,-.10,position.z);
-    transformed.x*=1.+.028*uJad*pe;transformed.z=position.z*(1.+.040*uJad*pe)-.013*uJad*pe*fr;transformed.y+=.0160*uJad*sub+.0035*uJad*lado*smoothstep(1.0,1.3,y);
-    float h=max(0.,y-.80);transformed.z-=(.022*uFat-.010*uJad)*h*(1.+h*.4);transformed.y-=.004*uFat*smoothstep(.2,.9,y); }`); }; CARNE.customProgramCacheKey = () => 'carne'; }
-function piezaP(n, zonas) {
-  let m = cache[n]; if (!m) { const g = malla(PZ[n]); m = cache[n] = new THREE.Mesh(g, /^(cuerpo|bufanda|llavero|equipo)/.test(n) ? CARNE : PLASTICO); m.castShadow = m.receiveShadow = true; m.userData = { orig: g.attributes.color.array.slice(), pos: g.attributes.position.array.slice() }; }
-  const C = m.geometry.attributes.color, N = m.geometry.attributes.normal.array, o = m.userData.orig, z = zonas.map(aLin); for (let i = 0; i < C.count; i++) { const q = z[N[i * 4 + 3]] || z[0]; for (let k = 0; k < 3; k++) C.array[i * 4 + k] = Math.min(255, 255 * Math.pow(lin8[o[i * 4 + k]] * q[k], 1 / 2.2)); } C.needsUpdate = true; return m;
+const JAD = { uJad: { value: 0 } }, CARNE = material(); { const b0 = CARNE.onBeforeCompile; CARNE.onBeforeCompile = s => { b0(s); Object.assign(s.uniforms, JAD); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uJad;attribute vec3 resp;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed+=resp*uJad;'); }; CARNE.customProgramCacheKey = () => 'carne'; }
+const DEL_CUERPO = /^(top|correas|mochila|pierna|bufanda|llavero|equipo)/;
+function piezaP(n, zonas, espejo = false) {
+  const id = n + (espejo ? '|i' : ''); let m = cache[id]; if (!m) { const g = malla(PZ[n]), del = DEL_CUERPO.test(n), nv = g.attributes.position.count, N8 = g.attributes.normal.array; if (del) g.setAttribute('resp', new THREE.BufferAttribute(new Float32Array(nv * 3), 3)); if (espejo) { const I = g.index.array; for (let i = 0; i < I.length; i += 3) { const t = I[i]; I[i] = I[i + 1]; I[i + 1] = t; } }
+    m = cache[id] = new THREE.Mesh(g, del ? CARNE : PLASTICO); m.castShadow = m.receiveShadow = true; const nor = new Float32Array(nv * 3), zo = new Uint8Array(nv); for (let i = 0; i < nv; i++) { for (let k = 0; k < 3; k++) nor[i * 3 + k] = N8[i * 4 + k] / 127; zo[i] = N8[i * 4 + 3]; } m.userData = { orig: g.attributes.color.array.slice(), pos: g.attributes.position.array.slice(), nor, zo, espejo }; }
+  const C = m.geometry.attributes.color, Zo = m.userData.zo, o = m.userData.orig, z = zonas.map(aLin); for (let i = 0; i < C.count; i++) { const q = z[Zo[i]] || z[0]; for (let k = 0; k < 3; k++) C.array[i * 4 + k] = Math.min(255, 255 * Math.pow(lin8[o[i * 4 + k]] * q[k], 1 / 2.2)); } C.needsUpdate = true; return m;
 }
 const gC = new THREE.Vector3(...GORRO.c), gE = [GORRO.x, GORRO.y, GORRO.z].map(v => new THREE.Vector3(...v));
 function aplastar(m, si) { // el pelo se mete debajo del gorro
   if (m.userData.gorro === si) return; m.userData.gorro = si; const P = m.geometry.attributes.position, o = m.userData.pos, v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromArray(o, i * 3); if (si) { v.sub(gC); const q = gE.map(e => v.dot(e)), h = q[2], l = Math.hypot(q[0] / GORRO.r[0], q[1] / GORRO.r[1], Math.max(0, q[2]) / GORRO.r[2]), t = S(-.005, .03, h), mx = .93; if (l > mx) v.multiplyScalar(1 + (mx / l - 1) * t); v.add(gC); } P.setXYZ(i, v.x, v.y, v.z); } P.needsUpdate = true; m.geometry.computeBoundingSphere();
 }
+const CARAS = { feliz: ['arcoI', 'arcoD', 'risa', 'ceja'], sonriente: ['puntoI', 'puntoD', 'sonrisa', 'ceja', 'pestana'], guino: ['puntoI', 'arcoD', 'risa', 'ceja', 'pestana'], sereno: ['cerrado', 'sonrisa', 'ceja'], neutral: ['puntoI', 'puntoD', 'recta', 'ceja', 'pestana'], asombrado: ['puntoI', 'puntoD', 'oh', 'ceja', 'pestana'], cansado: ['cerrado', 'oh', 'cejaT'], triste: ['puntoI', 'puntoD', 'mueca', 'cejaT', 'pestana', 'lagrima'] }, SOMBREROS = ['gorro', 'gorra', 'chullo'];
+export let altoPose = 0;
 export function vestir(p) {
-  const f = p.base === 'chica' ? 'f' : 'm', z = ['#ffffff', p.piel, p.cpelo, p.casaca, p.pantalon, p.mochila, p.botas, p.acento], X = k => p.extras.includes(k); for (const g of [cuerpo, brazo, cabeza]) g.clear();
-  cuerpo.add(piezaP('cuerpo_' + f, z)); brazo.add(piezaP('brazo_' + f, z)); const pelo = piezaP(p.pelo, z); aplastar(pelo, X('gorro')); cabeza.add(piezaP('cabeza', z), pelo);
-  const cara = { feliz: ['arcoI', 'arcoD', 'risa'], sonriente: ['puntoI', 'puntoD', 'sonrisa'], guino: ['puntoI', 'arcoD', 'risa'] }[p.cara]; if (f === 'f') cara.push('pestanaI', 'pestanaD'); for (const k of cara) cabeza.add(piezaP(k, z)); for (const k of ['gorro', 'lentes', 'audifonos', 'flor']) if (X(k)) cabeza.add(piezaP(k, z)); for (const k of ['bufanda', 'llavero', 'equipo']) if (X(k)) cuerpo.add(piezaP(k, z));
-  for (const k in AMIGOS) AMIGOS[k].visible = p.amigo === k;  render.shadowMap.needsUpdate = true;
+  const f = p.base === 'chica' ? 'f' : 'm', X = k => p.extras.includes(k), z = ['#ffffff', p.piel, p.cpelo, p.casaca, p.pantalon, p.mochila, p.botas, p.acento, p.camisa], zm = [...z]; if (X('guantes')) zm[1] = p.acento; for (const g of [cuerpo, brazo, brazoI, cabeza]) g.clear();
+  K = armar(p.pose, f); const con = p.bolso !== 'nada', chica = p.bolso === 'pequena';
+  const poner = (n, tipo = '', mueve = null) => { const m = piezaP(n, z); m.userData.mueve = mueve; doblarCuerpo(m, K, tipo); cuerpo.add(m); };
+  poner(`top_${p.prenda}_${f}`); poner(`pierna_${p.pierna}_${f}`, p.pierna === 'falda' ? 'falda' : ''); const E = f === 'f' && !chica ? { c: [0, 1.20, .118], e: .87, d: [0, .01, p.prenda === 'chaleco' ? .008 : -.010] } : { c: [0, 0, 0], e: 1, d: [0, 0, p.prenda === 'chaleco' ? .012 : f === 'f' ? -.014 : .004] };
+  if (con) { poner('mochila_' + p.bolso, 'rigido', E); poner(`correas_${p.prenda}_${f}`); if (X('equipo') && !chica) poner('equipo', 'rigido', E); if (X('llavero')) poner('llavero', 'rigido', chica ? { c: [0, 0, 0], e: 1, d: [-.034, .075, -.022] } : E); } if (X('bufanda')) poner('bufanda', 'rigido', f === 'f' ? { c: [0, 1.46, 0], e: .90, d: [0, 0, 0] } : null);
+  for (const [g, B, esp] of [[brazo, K.der, false], [brazoI, K.izq, true]]) { const a = piezaP(`manga_${p.prenda}_${f}`, z, esp), h = piezaP('mano_' + B.m, zm, esp); doblarBrazo(a, K, B, false); doblarBrazo(h, K, B, true); g.add(a, h); g.quaternion.copy(B.q); g.position.copy(B.H); }
+  DEDO.copy(punta(K, K.der)); DEDOdir.copy(DEDO).normalize(); chico.scale.setScalar(TALLA[f]); cabeza.scale.setScalar(CABEZA[f]); chico.position.set(0, K.suelo * TALLA[f], K.atras); altoPose = K.alto;
+  const pelo = piezaP(p.pelo, z), som = SOMBREROS.find(X); aplastar(pelo, !!som); cabeza.add(piezaP('cabeza_' + f, z), pelo); for (const k of CARAS[p.cara] || CARAS.feliz) if (PZ[k + '_' + f] && !(k === 'pestana' && X('sol'))) cabeza.add(piezaP(k + '_' + f, z)); if (f === 'm' && p.barba !== 'nada') cabeza.add(piezaP(p.barba + '_m', z)); for (const k of ['lentes', 'sol', 'audifonos', 'flor', 'aretes', ...SOMBREROS]) if (X(k)) cabeza.add(piezaP(k, z));
+  for (const k in AMIGOS) AMIGOS[k].visible = p.amigo === k; quieto(); render.shadowMap.needsUpdate = true;
+}
+function quieto(J = 0) { // coloca hombros y cabeza segun la respiracion
+  V1.set(0, .0195 * J, .010 * J * .75).applyQuaternion(K.Q); brazo.position.copy(K.der.H).add(V1); brazoI.position.copy(K.izq.H).add(V1); V1.set(0, .0160 * J, .010 * J * .9).applyQuaternion(K.Q); cabeza.position.copy(K.cabeza).add(V1);
 }
 
 // ------------------------------------------------------------------ bosque
@@ -212,7 +220,7 @@ const sprite = (map, color, op, orden = 3, mezcla = THREE.AdditiveBlending) => {
 // vaho de la respiracion
 const vahos = []; let sigVaho = 0, yaVaho = false; function vaho(dt, c, J) {
   if (!vahos.length) for (let i = 0; i < 6; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.halo, color: 0xf2f4fa, opacity: 0, transparent: true, depthWrite: false, fog: false })); s.renderOrder = 2; s.userData.t = 9; escena.add(s); vahos.push(s); }
-  if (c > .46 && !yaVaho) { yaVaho = true; const s = vahos[sigVaho++ % 6]; s.userData.t = 0; s.userData.o = new THREE.Vector3(.012, .055, -.165).applyQuaternion(cabeza.quaternion).add(cabeza.position); s.userData.d = new THREE.Vector3(.05, .10, -.30).applyQuaternion(cabeza.quaternion); } if (c < .4) yaVaho = false;
+  if (c > .46 && !yaVaho) { yaVaho = true; const s = vahos[sigVaho++ % 6]; s.userData.t = 0; s.userData.o = new THREE.Vector3(.012, .055, -.165).applyQuaternion(cabeza.quaternion).add(cabeza.position).applyMatrix4(chico.matrix); s.userData.d = new THREE.Vector3(.05, .10, -.30).applyQuaternion(cabeza.quaternion); } if (c < .4) yaVaho = false;
   for (const s of vahos) { const q = (s.userData.t += dt) / 1.25; s.visible = q < 1; if (q < 1) { const w = 1 - (1 - q) ** 2; s.position.copy(s.userData.o).addScaledVector(s.userData.d, w); s.scale.setScalar(.07 + .26 * w); s.material.opacity = .26 * Math.min(1, q * 7) * (1 - q) ** 1.4 * (UN.uNieve.value ? 1.5 : .8); } }
 }
 const brumas = [];
@@ -389,12 +397,12 @@ function cuadro(dt) {
   t0 += dt; const t = t0; tiempo.value = t; escena.fog.density = t; const k = 1 - Math.exp(-dt * 5), k2 = 1 - Math.exp(-dt * 3.2);
   if (!punteros.size) { vista.yaw += vista.vy; vista.pitch = lim(vista.pitch + vista.vp, PMIN, PMAX); const f = Math.exp(-dt * 3.4); vista.vy *= f; vista.vp *= f; }
   if (meta.yaw !== null) { vista.yaw += (meta.yaw - vista.yaw) * k2; vista.pitch += (meta.pitch - vista.pitch) * k2; }
-  { vista.zoom += (meta.zoom - vista.zoom) * k2; const ab = 1 + .24 * S(.22, .92, (1 - Math.cos(vista.yaw)) / 2) * S(3.5, 4.9, vista.dist), nf = 2 * Math.atan(Math.tan(fovBase * Math.PI / 360) * vista.zoom * ab) * 180 / Math.PI; if (Math.abs(nf - camara.fov) > .01) { camara.fov = nf; camara.updateProjectionMatrix(); } vista.alto += (meta.alto - vista.alto) * k2; } vista.dist += (meta.dist - vista.dist) * k2; vista.ox += (meta.ox + margen.x - vista.ox) * k2; vista.oy += (meta.oy + margen.y - vista.oy) * k2; desplazar(); colocar();
+  { vista.zoom += (meta.zoom - vista.zoom) * k2; const ab = 1 + .24 * S(.22, .92, (1 - Math.cos(vista.yaw)) / 2) * S(3.5, 4.9, vista.dist), nf = 2 * Math.atan(Math.tan(fovBase * Math.PI / 360) * vista.zoom * ab) * 180 / Math.PI; if (Math.abs(nf - camara.fov) > .01) { camara.fov = nf; camara.updateProjectionMatrix(); } vista.alto += (meta.alto + K.alto * (.35 + .65 * S(4.6, 2.8, meta.dist)) - vista.alto) * k2; } vista.dist += (meta.dist - vista.dist) * k2; vista.ox += (meta.ox + margen.x - vista.ox) * k2; vista.oy += (meta.oy + margen.y - vista.oy) * k2; desplazar(); colocar();
   // chico
-  const mov = brazo.quaternion.angleTo(giroBrazo) > .002; brazo.quaternion.slerp(giroBrazo, k2); cabezaQ.slerp(giroCabeza, k2); if (calma) cabeza.quaternion.copy(cabezaQ); if (mov) render.shadowMap.needsUpdate = true;
-  if (!calma) { // ciclo de respiracion agitada: inhala rapido, suelta mas lento, y cada tanto toma aire hondo
-    fase += dt * (.62 + .05 * Math.sin(t * .31)); const c = fase % 1, r = c < .40 ? suave(c / .40) : 1 - suave((c - .40) / .60), am = .82 + .18 * Math.sin(t * .23 + 1) + .30 * Math.max(0, Math.sin(t * .19)) ** 12, J = r * am, H = 1.34 - .80, zi = (.022 - .010 * J) * H * (1 + H * .4); JAD.uJad.value = J; JAD.uFat.value = 1;
-    brazo.position.set(.160, 1.345 + .0195 * J - .004, -zi); cabeza.position.set(0, 1.505 + .0160 * J - .004, -(.022 - .010 * J) * .705 * 1.28); V1.set(1, 0, 0); q1.setFromAxisAngle(V1, .040 * J - .012); cabeza.quaternion.multiplyQuaternions(q1, cabezaQ); brazoJ = J; vaho(dt, c, J); }
+  const mov = extraB.angleTo(giroBrazo) > .002; extraB.slerp(giroBrazo, k2); cabezaQ.slerp(giroCabeza, k2); if (mov) render.shadowMap.needsUpdate = true; const fiesta = K.P.baile && !calma && !activa ? 1 : 0;
+  q1.setFromAxisAngle(V1.set(0, 0, 1), fiesta * .075 * Math.sin(t * 4.4)); brazo.quaternion.multiplyQuaternions(extraB, K.der.q).premultiply(q1); q1.setFromAxisAngle(V1.set(0, 0, 1), fiesta * .13 * Math.sin(t * 4.4 + 1.1)); brazoI.quaternion.multiplyQuaternions(q1, K.izq.q); q1.setFromAxisAngle(V1.set(0, 0, 1), fiesta * .04 * Math.sin(t * 2.2)); cabeza.quaternion.multiplyQuaternions(cabezaQ, K.qCab).premultiply(q1);
+  if (!calma) { // ciclo de respiracion: inhala rapido y suelta mas lento; el ritmo depende de como fue el año
+    fase += dt * (K.P.ritmo + .05 * Math.sin(t * .31)); const c = fase % 1, r = c < .40 ? suave(c / .40) : 1 - suave((c - .40) / .60), am = K.P.amp * (.82 + .18 * Math.sin(t * .23 + 1) + .30 * Math.max(0, Math.sin(t * .19)) ** 12), J = r * am; JAD.uJad.value = J; quieto(J); q1.setFromAxisAngle(V1.set(1, 0, 0), .040 * J - .012); cabeza.quaternion.multiply(q1); vaho(dt, c, J); }
   // estrellas
   const figSobre = sobre?.fig, figSel = activa?.fig; for (const f of figuras) { f.hov += (((f === figSobre || f === figSel) ? 1 : 0) - f.hov) * k; f.u.value = f.base + f.hov * .6; }
   for (const e of estrellas) {
@@ -405,7 +413,7 @@ function cuadro(dt) {
   if (ev) { ev.t += dt; const T = calma ? 9 : ev.t, B = T - ev.d; if (B > -.02 && ev.e.visM === 0) { ev.e.visM = 1; if (calma && ev.e.figura) { ev.e.figura.prog.value = 1.2; ev.e.escribe = false; } } for (const o of [...ondas, flash, chispas]) o.position.copy(ev.e.dir).multiplyScalar(RAD * .995);
     ondas.forEach((o, i) => { const p = (B - .02 - i * .16) / .95; o.visible = p > 0 && p < 1; if (o.visible) { const q = 1 - (1 - p) ** 3; o.scale.setScalar(tam(24 + q * (150 + i * 60))); o.material.opacity = (1 - p) ** 1.5 * .85; } });
     { const p = B / .6; flash.visible = p > 0 && p < 1; if (flash.visible) { flash.scale.setScalar(tam(60 + 170 * suave(Math.min(1, p * 1.6)))); flash.material.opacity = (1 - p) ** 1.4 * .95; } } chispas.material.uniforms.p.value = B > 0 ? B / 1.15 : 2;
-    const dedo = pc.copy(DEDO).applyQuaternion(brazo.quaternion).add(brazo.position); pa.copy(ev.e.dir).multiplyScalar(46).add(camara.position); let A1 = pa, C1 = dedo; pb.copy(ev.e.dir).multiplyScalar(9).add(dedo); pb.y += 1.2;
+    const dedo = pc.copy(DEDO).applyQuaternion(extraB).add(brazo.position).applyMatrix4(chico.matrix); pa.copy(ev.e.dir).multiplyScalar(46).add(camara.position); let A1 = pa, C1 = dedo; pb.copy(ev.e.dir).multiplyScalar(9).add(dedo); pb.y += 1.2;
     if (ev.tipo === 'sube') { A1 = q3.copy(dedo); C1 = pa; } else if (ev.tipo === 'llega') { A1 = q3.copy(ev.e.dir).multiplyScalar(40).add(camara.position); A1.y += 34; A1.x -= 14; C1 = pa; pb.copy(A1).lerp(pa, .5); pb.x -= 4; }
     const p = (T - .16) / .78; estela.forEach((s, i) => { const q = p - i * .0085; s.visible = p > 0 && p < 1.35 && q > 0 && q < 1; if (!s.visible) return; curva(A1, pb, C1, suave(q), s.position); const d = s.position.distanceTo(camara.position); s.scale.setScalar(d / F * (i ? 15 * (1 - i / NT) + 2 : 44)); s.material.opacity = (i ? .62 * (1 - i / NT) : 1) * Math.min(1, q * 8) * (T < .94 ? 1 : .6); });
     const g = ev.tipo === 'baja' ? lim((T - .86) / .14, 0, 1) * (activa ? 1 : 0) : ev.tipo === 'sube' ? lim(1 - T / .5, 0, 1) : 0; brillo.position.copy(dedo); brillo.position.y += .02; brillo.material.opacity += (g * (.55 + .12 * Math.sin(t * 3)) - brillo.material.opacity) * k; brillo.scale.setScalar(.34 + Math.max(0, 1 - Math.abs(T - 1) / .3) * .35); if (!activa && T > 3 && brillo.material.opacity < .01) ev = null; }

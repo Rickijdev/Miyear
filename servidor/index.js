@@ -1,4 +1,4 @@
-// Servidor de "Un cielo para ti": guarda cielos y estrellas en D1.
+// Servidor de "El cielo de tu 2026": guarda cielos y estrellas en D1.
 // El dueño no tiene contraseña: al crear su cielo recibe una llave secreta. Aquí solo se guarda su huella (SHA-256).
 import { sanear, sanearEstrella } from '../pagina/src/datos.js';
 
@@ -66,8 +66,8 @@ async function pagina(req, env, url) {
   const r = await env.ASSETS.fetch(new Request(new URL('/', url), { headers: req.headers })); if (!r.body) return r;
   const id = url.pathname.split('/')[2] || ''; let nombre = '';
   if (/^[a-z0-9]{4,12}$/.test(id)) try { nombre = JSON.parse((await buscar(env, id)).cfg).nombre; } catch { }
-  const titulo = nombre ? 'El cielo de ' + nombre : 'Un cielo para ti', texto = nombre ? `${nombre} te invita a dejar una estrella con un mensaje en su cielo.` : 'Un cielo lleno de mensajes de las personas que te quieren.', pon = v => ({ element: e => e.setAttribute('content', v) });
-  const s = new HTMLRewriter().on('title', { element: e => e.setInnerContent(titulo) }).on('#cargaT', { element: e => e.setInnerContent(titulo) }).on('meta[property="og:title"]', pon(titulo)).on('meta[property="og:description"]', pon(texto)).on('meta[name="description"]', pon(texto)).on('meta[property="og:url"]', pon(url.origin + url.pathname)).on('meta[property="og:image"]', pon(url.origin + '/vista.jpg')).transform(r), h = new Headers(s.headers);
+  const titulo = nombre ? 'El cielo de ' + nombre : 'El cielo de tu 2026', texto = nombre ? `${nombre} te invita a dejar una estrella con un mensaje en su cielo.` : 'Crea tu cielo y deja que las personas que te acompañaron este año pongan su estrella.', pon = v => ({ element: e => e.setAttribute('content', v) });
+  const s = new HTMLRewriter().on('title', { element: e => e.setInnerContent(titulo) }).on('#cargaT', { element: e => { if (nombre) e.setInnerContent(titulo); } }).on('meta[property="og:title"]', pon(titulo)).on('meta[property="og:description"]', pon(texto)).on('meta[name="description"]', pon(texto)).on('meta[property="og:url"]', pon(url.origin + url.pathname)).on('meta[property="og:image"]', pon(url.origin + '/vista.jpg')).transform(r), h = new Headers(s.headers);
   h.set('Cache-Control', 'no-store'); h.delete('etag'); h.set('X-Robots-Tag', 'noindex'); h.set('X-Content-Type-Options', 'nosniff'); h.set('Referrer-Policy', 'strict-origin-when-cross-origin'); return new Response(s.body, { status: 200, headers: h });
 }
 
