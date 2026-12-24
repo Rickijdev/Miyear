@@ -36,6 +36,10 @@ En Cloudflare: Storage & Databases, D1, `miyear`.
 - 200 estrellas por cielo (`TOPE_ESTRELLAS` en `servidor/index.js`)
 - Por minuto y por conexión: 6 cielos nuevos y 20 estrellas (`wrangler.jsonc`)
 
+## Cómo se llena un cielo
+Un cielo nuevo nace vacío. Cada estrella de un amigo suma también un poco de polvo de estrellas de fondo (`llenar` en `pagina/src/escena.js`).
+La portada usa `cieloLleno`, en el mismo archivo.
+
 ## Dónde cambiar cosas de la página
 - Frases de la carga: lista `F` en `pagina/src/carga.js`. La primera está también en `pagina/armar.mjs`
 - Texto y botón de la portada: `pagina/src/plantilla.html`. Estrellas que la decoran: `ADORNOS` en `pagina/src/main.js`
