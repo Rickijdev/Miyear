@@ -19,7 +19,7 @@
 
 <aside id="crear" class="panel" hidden><form novalidate>
   <div class="tope"><h2 id="pTitulo"></h2><button type="button" class="plegar redondo" aria-label="Ocultar panel para ver el cielo"><svg viewBox="0 0 18 18"><path d="M5 5v8M13 5L9 9l4 4"/></svg></button></div>
-  <div class="campo nombre"><label for="nombre">Tu nombre</label><input id="nombre" maxlength="24" autocomplete="given-name" placeholder="Daniel"><small id="eNombre" class="error" hidden>Escribe tu nombre para que sepan de quién es este cielo.</small></div>
+  <div class="campo nombre"><label for="nombre">Tu nombre</label><input id="nombre" enterkeyhint="done" maxlength="24" autocomplete="given-name" placeholder="Daniel"><small id="eNombre" class="error" hidden>Escribe tu nombre para que sepan de quién es este cielo.</small></div>
   <div id="pestanas" role="tablist"></div>
   <div id="opciones" class="cuerpo"></div>
   <div class="pie"><small id="eCrear" class="error" role="alert" hidden></small><button type="button" id="azar" class="boton">Sorpréndeme</button><button id="listoA" class="boton principal"></button><button type="button" id="cero" class="texto">Empezar de cero</button></div>
@@ -30,8 +30,8 @@
   <div class="cuerpo">
     <div id="bPaso1"><p id="pLugar" class="nota"></p><div id="bEstrella"></div></div>
     <div id="bPaso2">
-      <div class="campo"><label for="fDe">Tu nombre</label><input id="fDe" maxlength="32" autocomplete="name"><small id="eDe" class="error" hidden>Escribe tu nombre para que sepa que eres tú.</small></div>
-      <div class="campo"><label for="fRel">¿Quién eres para esta persona?</label><input id="fRel" maxlength="40" placeholder="Tu mejor amiga"></div>
+      <div class="campo"><label for="fDe">Tu nombre</label><input id="fDe" enterkeyhint="next" maxlength="32" autocomplete="name"><small id="eDe" class="error" hidden>Escribe tu nombre para que sepa que eres tú.</small></div>
+      <div class="campo"><label for="fRel">¿Quién eres para esta persona?</label><input id="fRel" enterkeyhint="next" maxlength="40" placeholder="Tu mejor amiga"></div>
       <div class="campo"><label for="fMsg" id="lMsg"></label><textarea id="fMsg" rows="5" maxlength="420"></textarea><small id="eMsg" class="error" hidden>Escribe tu mensaje para poder enviar la estrella.</small></div>
       <div class="campo"><label for="fDeseo" id="lDeseo"></label><textarea id="fDeseo" rows="3" maxlength="220"></textarea></div>
       <p id="privada" class="nota"></p>
@@ -45,7 +45,7 @@
   <button id="cerrar" class="redondo" aria-label="Cerrar"><svg viewBox="0 0 18 18"><path d="M4 4l10 10M14 4L4 14"/></svg></button>
   <h3>Por qué fuiste importante este año</h3><p id="msg"></p>
   <div class="deseo"><h3>Su deseo para tu próximo año</h3><p id="deseo"></p></div>
-  <footer><button id="ant" class="redondo" aria-label="Estrella anterior"><svg viewBox="0 0 18 18"><path d="M11 4L6 9l5 5"/></svg></button><span><span id="n"></span><span id="etiqueta">, mensaje de ejemplo</span></span><button id="sig" class="redondo" aria-label="Estrella siguiente"><svg viewBox="0 0 18 18"><path d="M7 4l5 5-5 5"/></svg></button></footer>
+  <footer><button id="ant" class="redondo" aria-label="Estrella anterior"><svg viewBox="0 0 18 18"><path d="M11 4L6 9l5 5"/></svg></button><span><span id="n"></span></span><button id="sig" class="redondo" aria-label="Estrella siguiente"><svg viewBox="0 0 18 18"><path d="M7 4l5 5-5 5"/></svg></button></footer>
   <button id="quitar" class="texto" type="button">Quitar esta estrella</button>
 </section>
 

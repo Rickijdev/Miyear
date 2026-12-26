@@ -20,7 +20,7 @@ No hay cuentas ni contraseñas. Al crear su cielo, el navegador del dueño guard
 La base de datos solo guarda la huella de esa llave, así que **no se puede recuperar**: si alguien borra
 los datos de su navegador y no guardó su enlace privado (botón "Mi llave"), pierde el acceso a su cielo.
 
-Los amigos ven las estrellas y los nombres. Los mensajes solo salen del servidor con la llave del dueño.
+Los amigos ven solo las estrellas. Los mensajes y el nombre de quien los dejó solo salen del servidor con la llave del dueño.
 Tú, como administrador de la cuenta de Cloudflare, sí puedes leerlos en la base de datos.
 
 ## Abrir los mensajes el 1 de enero
@@ -39,6 +39,19 @@ En Cloudflare: Storage & Databases, D1, `miyear`.
 ## Cómo se llena un cielo
 Un cielo nuevo nace vacío. Cada estrella de un amigo suma también un poco de polvo de estrellas de fondo (`llenar` en `pagina/src/escena.js`).
 La portada usa `cieloLleno`, en el mismo archivo.
+
+## Defensas contra robots
+- Topes de peticiones por minuto: están en `wrangler.jsonc`, en `ratelimits`.
+- Antes de crear un cielo o dejar una estrella, el navegador resuelve una cuenta corta. Si llegan muchos mensajes falsos, sube `DIFICULTAD` a 18 o 20 en `wrangler.jsonc`.
+- El servidor recuerda unos segundos cada cielo para no consultar la base de datos en cada visita.
+- Quien no es el dueño no recibe el mensaje ni el nombre de quien dejó la estrella.
+- El plan gratis de Cloudflare atiende 100 000 peticiones al día. Al pasarlas, los cielos dejan de abrir hasta las 19:00 de Lima. El plan de pago quita ese tope.
+- No actives la opción `cache` de Workers: haría que cada archivo de la página cuente para ese tope.
+
+## Cómo carga en celulares
+Al entrar se baja solo lo que se ve (unos 7,6 MB). La montaña de atrás llega un momento después, y el resto de la ropa cuando alguien personaliza.
+Qué pieza va en qué paquete está en `pagina/src/grupos.js`; la calidad y el ajuste a cada equipo, en `pagina/src/equipo.js`.
+En pantalla vertical las estrellas se acomodan para que entren todas (`acomodar` en `pagina/src/escena.js`). Su posición guardada no cambia.
 
 ## Dónde cambiar cosas de la página
 - Frases de la carga: lista `F` en `pagina/src/carga.js`. La primera está también en `pagina/armar.mjs`

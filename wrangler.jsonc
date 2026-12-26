@@ -14,13 +14,20 @@
   // Tu base de datos, ya creada en Cloudflare. No cambies este código: es donde están los cielos y mensajes
   "d1_databases": [{ "binding": "DB", "database_name": "miyear", "database_id": "01e4d1c7-6493-422c-8582-a2d768dd92af" }],
   "ratelimits": [
-    { "name": "LIMITE_CREAR", "namespace_id": "4101", "simple": { "limit": 6, "period": 60 } },
-    { "name": "LIMITE_DEJAR", "namespace_id": "4102", "simple": { "limit": 20, "period": 60 } }
+    // Peticiones por minuto. Las tres primeras cuentan por dirección de internet, que a veces comparten muchas personas
+    { "name": "LIMITE_VER", "namespace_id": "4103", "simple": { "limit": 300, "period": 60 } },
+    { "name": "LIMITE_CREAR", "namespace_id": "4101", "simple": { "limit": 15, "period": 60 } },
+    { "name": "LIMITE_DEJAR", "namespace_id": "4102", "simple": { "limit": 40, "period": 60 } },
+    // Estrellas por minuto en un mismo cielo, y todo lo que se guarda en la página entera
+    { "name": "LIMITE_CIELO", "namespace_id": "4104", "simple": { "limit": 40, "period": 60 } },
+    { "name": "LIMITE_GUARDAR", "namespace_id": "4105", "simple": { "limit": 600, "period": 60 } }
   ],
   "vars": {
     // Vacío: el dueño lee cada mensaje apenas llega.
     // Con fecha: los mensajes quedan cerrados hasta ese momento. Ejemplo, 1 de enero a las 00:00 en Lima: "2027-01-01T00:00:00-05:00"
-    "ABRE": ""
+    "ABRE": "",
+    // Cuenta que resuelve el navegador antes de guardar. Si llegan muchos mensajes falsos, súbela a 18 o 20: cada punto la hace el doble de costosa
+    "DIFICULTAD": "16"
   },
   "observability": { "enabled": true }
 }

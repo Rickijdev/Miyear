@@ -1,9 +1,9 @@
 // Relieve: funcion de altura unica para malla, arboles, luces y bruma
-import * as THREE from 'three';
+import { TACTIL } from './equipo.js'; import * as THREE from 'three';
 import { AIRE, FE, BAJO } from './aire.js'; import copasURL from '../build/copas.jpg'; import pastoURL from '../build/pasto.jpg';
 const U = (...a) => ({ value: new THREE.Vector3(...a) });
 export const TERR = { uP1: U(.052, .092, .024), uP2: U(.18, .205, .055), uP3: U(.33, .275, .105), uB1: U(.012, .028, .009), uB2: U(.034, .066, .018), uNieve: { value: 0 }, uPico: { value: 0 }, uVerde: { value: 1 }, tCopas: { value: null }, tPasto: { value: null }, uSol: { value: 1 } };
-for (const [k, u] of [['tCopas', copasURL], ['tPasto', pastoURL]]) { const c = new THREE.TextureLoader().load(u); c.wrapS = c.wrapT = THREE.RepeatWrapping; c.colorSpace = THREE.NoColorSpace; c.anisotropy = 16; TERR[k].value = c; }
+for (const [k, u] of [['tCopas', copasURL], ['tPasto', pastoURL]]) { const c = new THREE.TextureLoader().load(u); c.wrapS = c.wrapT = THREE.RepeatWrapping; c.colorSpace = THREE.NoColorSpace; c.anisotropy = TACTIL ? 8 : 16; TERR[k].value = c; }
 // sol rasante del horizonte: modela cerros y roca
 export const LUZ_RAS = 'const vec3 LRAS=vec3(.662,.225,-.715);';
 const P = new Uint8Array(512); { let s = 1337; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const a = [...Array(256).keys()]; for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } for (let i = 0; i < 512; i++) P[i] = a[i & 255]; }
