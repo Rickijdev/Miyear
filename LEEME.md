@@ -16,6 +16,9 @@ repositorio; si no, la próxima subida a GitHub los deshace.
 | `/c/CODIGO` | Enlace para los amigos. Muestra siempre la vista de amigo, también al dueño |
 | `/mio#CODIGO.LLAVE` | Enlace privado del dueño, para entrar desde otro equipo |
 
+Desde `/c/CODIGO` siempre se puede crear un cielo propio y nunca se entra a uno privado, aunque ese navegador guarde su llave.
+Un navegador puede guardar varios cielos (botón "Mis cielos"). "Mi llave" permite cerrar un cielo en un equipo prestado.
+
 No hay cuentas ni contraseñas. Al crear su cielo, el navegador del dueño guarda una llave secreta.
 La base de datos solo guarda la huella de esa llave, así que **no se puede recuperar**: si alguien borra
 los datos de su navegador y no guardó su enlace privado (botón "Mi llave"), pierde el acceso a su cielo.
